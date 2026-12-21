@@ -163,7 +163,7 @@ details.eq[open] summary::before{content:"\2212"}
 .empty{color:var(--mute)}
 .tabs .c.pen{background:var(--eosoft);color:var(--eo)}
 nav a .pen{font-size:13px;color:var(--eo);flex:none}
-.mine textarea{display:block;width:100%;min-height:320px;resize:vertical;font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.mine textarea{display:block;width:100%;text-align:start;unicode-bidi:plaintext;min-height:320px;resize:vertical;font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
 .mine textarea:focus{border-color:var(--hem);outline:none;box-shadow:0 0 0 3px var(--eosoft)}
 .mstat{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;font-size:14px;color:var(--mute);margin:8px 2px 0;min-height:1.6em}
 .mstat .bad{color:var(--bad)}
@@ -399,7 +399,7 @@ function initCloud(){const c=window.claude;if(!c||typeof c.use!=='function')retu
  }).catch(()=>{})}
 function notesPane(t,onChange){const box=el('div',{class:'mine'});const id=t.id;
  box.append(el('p',{class:'src',style:'margin:0 0 12px',text:tr('mineIntro')}));
- const ta=el('textarea',{id:'note-'+id,'aria-label':tr('tMine')+': '+t.title,placeholder:tr('minePh'),spellcheck:'true',autocapitalize:'sentences'});ta.value=noteText(id);
+ const ta=el('textarea',{id:'note-'+id,'aria-label':tr('tMine')+': '+t.title,placeholder:tr('minePh'),dir:'auto',spellcheck:'true',autocapitalize:'sentences'});ta.value=noteText(id);
  const stat=el('span',{'aria-live':'polite'}),wc=el('span'),where=el('p',{class:'mwhere'});
  const fit=()=>{const y=window.scrollY;ta.style.height='auto';ta.style.height=Math.max(320,ta.scrollHeight+4)+'px';window.scrollTo(0,y)};
  const words=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n?S[LANG].words(n):''};
@@ -416,7 +416,7 @@ function notesPane(t,onChange){const box=el('div',{class:'mine'});const id=t.id;
 function exportBox(onImport){const d=el('details',{class:'mx'});const b=el('div',{class:'mxb'});
  const count=()=>Object.keys(N).filter(id=>BYID[id]&&hasNote(id)).length;
  const info=el('p',{class:'src',style:'margin:0 0 12px'}),msg=el('p',{class:'src','aria-live':'polite',style:'margin:10px 0 0'});
- const area=el('textarea',{id:'notes-io','aria-label':tr('pastePh'),placeholder:tr('pastePh'),spellcheck:'false',autocapitalize:'off'});
+ const area=el('textarea',{id:'notes-io','aria-label':tr('pastePh'),placeholder:tr('pastePh'),dir:'ltr',spellcheck:'false',autocapitalize:'off'});
  const say=k=>{msg.textContent=k};
  const pack=()=>{const out={};for(const id of TOP.map(t=>t.id))if(hasNote(id))out[id]={title:BYID[id].it.title,t:+N[id].t||0,x:N[id].x};return JSON.stringify({app:'anatomia-patologica-riassunti',v:1,exported:new Date().toISOString(),notes:out},null,1)};
  const manual=(data,k)=>{area.value=data;say(tr(k));area.focus();area.select()};
