@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anatomia patologica</title>
-<meta name="claude:search" content="Sito di studio per l'esame orale di anatomia patologica: argomenti organizzati per apparato, ciascuno con riassunto, domande d'esame con risposta modello e quiz a scelta multipla. Si naviga da un menu laterale, si cerca un argomento, si tiene traccia dei progressi e si passa dall'italiano all'inglese (English) con un pulsante IT/EN. Palette ispirata alla colorazione ematossilina-eosina, con un campo di vetrino al microscopio. Simile a un atlante o a un eserciziario di patologia.">
+<meta name="claude:search" content="Sito di studio per l'esame orale di anatomia patologica: argomenti organizzati per apparato, ciascuno con riassunto, domande d'esame con risposta modello e quiz a scelta multipla. Si naviga da un menu laterale, si cerca un argomento, si scrive un proprio riassunto personale per ogni argomento, si tiene traccia dei progressi e si passa dall'italiano all'inglese (English) con un pulsante IT/EN. Palette ispirata alla colorazione ematossilina-eosina, con un campo di vetrino al microscopio. Simile a un atlante o a un eserciziario di patologia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -161,6 +161,21 @@ details.eq[open] summary::before{content:"\2212"}
 .pn small{display:block;color:var(--mute);font-size:13px}
 .pn button:hover{border-color:var(--eo)}
 .empty{color:var(--mute)}
+.tabs .c.pen{background:var(--eosoft);color:var(--eo)}
+nav a .pen{font-size:13px;color:var(--eo);flex:none}
+.mine textarea{display:block;width:100%;min-height:320px;resize:vertical;font:16px/1.6 Inter,system-ui,-apple-system,sans-serif;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.mine textarea:focus{border-color:var(--hem);outline:none;box-shadow:0 0 0 3px var(--eosoft)}
+.mstat{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;font-size:14px;color:var(--mute);margin:8px 2px 0;min-height:1.6em}
+.mstat .bad{color:var(--bad)}
+.mwhere{font-size:14px;color:var(--mute);margin:12px 2px 0;max-width:72ch}
+details.mx{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+details.mx summary{cursor:pointer;padding:12px 16px;min-height:44px;font-weight:600;display:flex;align-items:center}
+details.mx .mxb{padding:0 16px 16px}
+.mx .crow{margin-top:0}
+.mx textarea{display:block;width:100%;min-height:110px;margin-top:14px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+label.ghost{display:inline-grid;place-items:center;cursor:pointer}
+.mx input:focus-visible+label{outline:3px solid var(--eo);outline-offset:2px}
 .rnd .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 20px}
 .rnd select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
 .scrim{display:none}
@@ -208,6 +223,12 @@ let P={studied:{},quiz:{},last:'',tab:{},deep:{}};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s==='object')P=Object.assign(P,s)}catch(e){}
 if(!P.deep||typeof P.deep!=='object')P.deep={};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+/* personal summaries: ap-notes-v1 = {topicId:{x:text,t:ms}} in localStorage, mirrored to the viewer's private db space when the page runs as a Claude artifact */
+const NK='ap-notes-v1';let N={};try{const s=JSON.parse(localStorage.getItem(NK)||'null');if(s&&typeof s==='object'&&!Array.isArray(s))N=s}catch(e){}
+let NOK=true;const saveN=()=>{try{localStorage.setItem(NK,JSON.stringify(N));NOK=true}catch(e){NOK=false}return NOK};
+const noteText=id=>N[id]&&typeof N[id].x==='string'?N[id].x:'';
+const hasNote=id=>!!noteText(id).trim();
+let noteUI=null,DL=null;const CL={col:null,state:'off',ready:false,dirty:{},busy:{}};
 const $=s=>document.querySelector(s);
 const el=(tag,props,...kids)=>{const n=document.createElement(tag);if(props)for(const k in props){if(k==='class')n.className=props[k];else if(k==='text')n.textContent=props[k];else if(k.startsWith('on'))n.addEventListener(k.slice(2),props[k]);else n.setAttribute(k,props[k])}for(const c of kids)if(c!=null)n.append(c);return n};
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
@@ -222,7 +243,11 @@ it:{menu:'Apri il menu',rndA:'Ripasso',rndB:'casuale',side:'Argomenti',search:'C
  noExam:'Per questo argomento non ci sono domande d’esame negli elenchi. Usa il quiz per verificarti.',tryFirst:'Prova a rispondere a voce prima di aprire la risposta modello.',prof:'Cosa vuole il professore: ',showAns:'Mostra la risposta modello',hideAns:'Nascondi la risposta',freqLab:f=>f,
  tDeep:'Approfondimento',deepIntro:'Come all’orale: il professore fa una domanda e poi incalza con altre, sempre più a fondo. Rispondi a voce a ogni domanda prima di aprire la risposta, poi chiedi la domanda successiva.',showOutline:'Mostra la traccia di risposta',hideOutline:'Nascondi la traccia',nextQ:'Domanda successiva del professore',showAll:'Mostra tutta la catena',restart:'Ricomincia',step:(a,n)=>a+' / '+n+' domande',trapLab:'Attenzione: ',chainDone:'Fine della catena di domande.',noDeep:'Per questo argomento non ci sono ancora domande di approfondimento.',kind:k=>k,stDeep:'domande di approfondimento',
  right:'Giusto. ',wrong:'Non è questa. ',noQuiz:'Nessun quiz per questo argomento.',score:(c,n,todo)=>c+' / '+n+' giuste'+(todo?' ('+todo+' da fare)':''),reset:'Ricomincia il quiz',
- rndP:'Una domanda del quiz presa a caso. Rispondi, leggi la spiegazione e passa alla prossima.',rndSel:'Da quali argomenti pescare',rAll:'Da tutti gli argomenti',rStud:'Solo argomenti studiati',rWrong:'Solo domande sbagliate',another:'Altra domanda',eStud:'Non hai ancora segnato argomenti come studiati.',eWrong:'Nessuna domanda sbagliata da ripassare.',eNone:'Nessuna domanda disponibile.',langGrp:'Lingua'},
+ rndP:'Una domanda del quiz presa a caso. Rispondi, leggi la spiegazione e passa alla prossima.',rndSel:'Da quali argomenti pescare',rAll:'Da tutti gli argomenti',rStud:'Solo argomenti studiati',rWrong:'Solo domande sbagliate',
+ tMine:'Il mio riassunto',mineIntro:'Scrivi qui il tuo riassunto di questo argomento. Si salva da solo mentre scrivi.',minePh:'Il tuo riassunto: concetti chiave, schemi, cose da dire all’orale…',saving:'Salvataggio…',saved:t=>'Salvato '+t,savedEmpty:'Ancora nessun riassunto per questo argomento',saveErr:'Non salvato: la memoria del browser non è disponibile o è piena. Copia il testo per non perderlo.',words:n=>n+(n===1?' parola':' parole'),remoteUpd:'Aggiornato da un altro dispositivo',hasNote:'ha un tuo riassunto',
+ whereLocal:'I riassunti restano in questo browser, su questo dispositivo. Per portarli altrove usa Esporta qui sotto.',whereWait:'Collegamento al tuo account Claude… intanto i riassunti sono salvati in questo browser.',whereCloud:'I riassunti si salvano anche nel tuo account Claude: li ritrovi su iPad, iPhone e computer quando apri il sito da Claude.',cloudErr:'Il tuo account Claude non risponde per ora: i riassunti sono salvati in questo browser.',
+ expH:'Esporta o importa i tuoi riassunti',expP:n=>(n?'Hai un riassunto in '+n+(n===1?' argomento':' argomenti')+'. ':'Non hai ancora riassunti. ')+'Per spostarli su un altro dispositivo o browser, scaricali o copiali e poi importali lì. Se un argomento ha già un riassunto, l’importazione tiene il più recente.',dl:'Scarica file',copy:'Copia tutto',impF:'Importa da file',impT:'Importa il testo incollato',pastePh:'Incolla qui il testo copiato con «Copia tutto», poi premi «Importa il testo incollato»',
+ nothing:'Non c’è ancora nessun riassunto da esportare.',dlOk:'File salvato.',dlFail:'Il download non è disponibile qui: ho messo il testo nel riquadro qui sotto, copialo a mano.',copied:'Copiato. Incollalo dove vuoi conservarlo, per esempio in Note o in una mail a te stesso.',copyFail:'Non sono riuscito a copiare: il testo è nel riquadro qui sotto, selezionalo e copialo a mano.',impOk:n=>'Importat'+(n===1?'o 1 riassunto.':'i '+n+' riassunti.'),impNone:'Niente di nuovo: i riassunti che hai sono già uguali o più recenti.',impBad:'Questo testo non contiene riassunti di questo sito.',impEmpty:'Incolla prima il testo nel riquadro.',another:'Altra domanda',eStud:'Non hai ancora segnato argomenti come studiati.',eWrong:'Nessuna domanda sbagliata da ripassare.',eNone:'Nessuna domanda disponibile.',langGrp:'Lingua'},
 en:{menu:'Open the menu',rndA:'Random',rndB:'review',side:'Topics',search:'Search for a topic',ph:'e.g. endocarditis, Gleason, celiac',loading:'Loading content…',kb:' KB received',loadErr:'I couldn’t load the content. Please reload the page.',found:n=>n+(n===1?' topic found':' topics found'),none:'No topic found',
  heroH:'Study pathological anatomy by topic',heroP:'Each topic has a summary drawn from the course notes (Dispensa) and the Alberello, the questions asked at the oral exam with a model answer, deep questions with the professor’s follow-ups, and a quiz to check what you have understood. Your progress is saved in this browser.',resume:'Continue: ',start:'Start with the first topic',random:'Random review',stStud:'topics studied',stQuiz:'correct quiz answers',stExam:'exam questions',
  freqH:'Most asked at the exam',freqP:'How many times each topic came up at the oral exam from 2021 to June 2025, according to the DOMANDE AP list.',noFreq:'No frequency data available.',secH:'Systems and topics',secP:'Choose a section to open its first topic.',card:(n,d)=>n+(n===1?' topic':' topics')+' · '+d+' studied',field:'Field of a slide stained with hematoxylin and eosin',
@@ -230,7 +255,11 @@ en:{menu:'Open the menu',rndA:'Random',rndB:'review',side:'Topics',search:'Searc
  noExam:'There are no exam questions in the lists for this topic. Use the quiz to test yourself.',tryFirst:'Try answering out loud before you open the model answer.',prof:'What the professor wants: ',showAns:'Show the model answer',hideAns:'Hide the answer',freqLab:f=>f.replace(/^1 volta$/i,'once').replace(/(\d+) volte/i,'$1 times').replace(/voce condivisa/i,'shared entry'),
  tDeep:'Deep questions',deepIntro:'Like the oral exam: the professor asks a question and then presses on with follow-ups that go deeper each time. Answer each question out loud before you open the answer, then ask for the next question.',showOutline:'Show the answer outline',hideOutline:'Hide the outline',nextQ:'The professor’s next question',showAll:'Show the whole chain',restart:'Start over',step:(a,n)=>a+' / '+n+' questions',trapLab:'Watch out: ',chainDone:'End of this chain of questions.',noDeep:'There are no deep questions for this topic yet.',kind:k=>({'definizione':'definition','meccanismo':'mechanism','morfologia':'morphology','diagnosi':'diagnosis','diagnosi differenziale':'differential diagnosis','classificazione':'classification','clinica':'clinical picture','prognosi e terapia':'prognosis and therapy','referto':'report','caso clinico':'clinical case','confronto':'comparison','trabocchetto':'trick question'})[k]||k,stDeep:'deep questions',
  right:'Correct. ',wrong:'Not this one. ',noQuiz:'No quiz for this topic.',score:(c,n,todo)=>c+' / '+n+' correct'+(todo?' ('+todo+' to go)':''),reset:'Restart the quiz',
- rndP:'A quiz question picked at random. Answer, read the explanation and move on to the next one.',rndSel:'Which topics to draw from',rAll:'From all topics',rStud:'Only studied topics',rWrong:'Only questions I got wrong',another:'Another question',eStud:'You haven’t marked any topics as studied yet.',eWrong:'No wrong answers to review.',eNone:'No questions available.',langGrp:'Language'}};
+ rndP:'A quiz question picked at random. Answer, read the explanation and move on to the next one.',rndSel:'Which topics to draw from',rAll:'From all topics',rStud:'Only studied topics',rWrong:'Only questions I got wrong',
+ tMine:'My summary',mineIntro:'Write your own summary of this topic here. It saves by itself as you type.',minePh:'Your summary: key ideas, outlines, what to say at the oral exam…',saving:'Saving…',saved:t=>'Saved '+t,savedEmpty:'No summary for this topic yet',saveErr:'Not saved: browser storage is unavailable or full. Copy your text so you don’t lose it.',words:n=>n+(n===1?' word':' words'),remoteUpd:'Updated from another device',hasNote:'has your summary',
+ whereLocal:'Your summaries stay in this browser, on this device. To take them elsewhere, use Export below.',whereWait:'Connecting to your Claude account… meanwhile your summaries are saved in this browser.',whereCloud:'Your summaries are also saved to your Claude account, so you find them on iPad, iPhone and computer when you open the site from Claude.',cloudErr:'Your Claude account isn’t answering right now: your summaries are saved in this browser.',
+ expH:'Export or import your summaries',expP:n=>(n?'You have a summary in '+n+(n===1?' topic':' topics')+'. ':'You have no summaries yet. ')+'To move them to another device or browser, download or copy them, then import them there. Where a topic already has a summary, the import keeps the newer one.',dl:'Download file',copy:'Copy all',impF:'Import from file',impT:'Import pasted text',pastePh:'Paste the text copied with “Copy all” here, then press “Import pasted text”',
+ nothing:'There are no summaries to export yet.',dlOk:'File saved.',dlFail:'Downloads aren’t available here: I put the text in the box below, copy it by hand.',copied:'Copied. Paste it wherever you want to keep it, for example in Notes or an email to yourself.',copyFail:'I couldn’t copy: the text is in the box below, select it and copy it by hand.',impOk:n=>'Imported '+(n===1?'1 summary.':n+' summaries.'),impNone:'Nothing new: the summaries you have are the same or newer.',impBad:'This text doesn’t contain summaries from this site.',impEmpty:'Paste the text into the box first.',another:'Another question',eStud:'You haven’t marked any topics as studied yet.',eWrong:'No wrong answers to review.',eNone:'No questions available.',langGrp:'Language'}};
 const tr=k=>S[LANG][k];
 function applyStatic(){document.documentElement.lang=LANG;$('#menuBtn').setAttribute('aria-label',tr('menu'));$('#rndA').textContent=tr('rndA');$('#rndB').textContent=tr('rndB');$('#side').setAttribute('aria-label',tr('side'));$('#qlab').textContent=tr('search');$('#q').placeholder=tr('ph');
  for(const b of $('#langGrp').children)b.setAttribute('aria-pressed',b.dataset.l===LANG?'true':'false')}
@@ -257,10 +286,10 @@ async function load(){const st=$('#load');try{DATA=JSON.parse(document.getElemen
 function score(t){let a=0,c=0;for(const q of t.quiz){const v=P.quiz[qkey(t,q)];if(v!=null){a++;if(v===q.correct)c++}}return {a,c,n:t.quiz.length}}
 function renderNav(){const nav=$('#nav');nav.replaceChildren();const term=$('#q').value.trim().toLowerCase();let hits=0;const cur=location.hash.slice(1);
  for(const s of DATA.sections){const ts=s.topics.filter(t=>!term||t.search.includes(term));if(!ts.length)continue;hits+=ts.length;nav.append(el('h3',{text:s.title}));
-  for(const t of ts){const sc=score(t);const a=el('a',{href:'#'+t.id},el('span',{class:'ck','aria-hidden':'true',text:P.studied[t.id]?'✓':''}),el('span',{class:'t',text:t.title}),sc.a?el('span',{class:'sc',text:sc.c+'/'+sc.n}):null);if(t.id===cur)a.setAttribute('aria-current','page');a.addEventListener('click',closeMenu);nav.append(a)}}
+  for(const t of ts){const sc=score(t);const a=el('a',{href:'#'+t.id},el('span',{class:'ck','aria-hidden':'true',text:P.studied[t.id]?'✓':''}),el('span',{class:'t',text:t.title}),hasNote(t.id)?el('span',{class:'pen',title:tr('hasNote'),'aria-label':tr('hasNote'),text:'✎'}):null,sc.a?el('span',{class:'sc',text:sc.c+'/'+sc.n}):null);if(t.id===cur)a.setAttribute('aria-current','page');a.addEventListener('click',closeMenu);nav.append(a)}}
  $('#sres').textContent=term?(hits?S[LANG].found(hits):tr('none')):''}
 /* router */
-function route(keep){if(!DATA)return;const h=location.hash.slice(1);if(!keep)window.scrollTo(0,0);
+function route(keep){if(!DATA)return;flushNote();const h=location.hash.slice(1);if(!keep)window.scrollTo(0,0);
  if(h==='ripasso')return renderRandom();
  if(BYID[h]){P.last=h;save();return renderTopic(BYID[h])}
  renderHome()}
@@ -310,10 +339,11 @@ function renderTopic(t){const m=$('#main');m.replaceChildren();const b=el('secti
  const bd=el('div',{class:'badges'});if(t.examFreq>0)bd.append(el('span',{class:'bdg',text:S[LANG].asked(t.examFreq)}));if(t.sources)bd.append(el('span',{class:'src',text:tr('src')+t.sources}));w.append(bd);
  if(t.keypoints&&t.keypoints.length){const ul=el('ul');for(const k of t.keypoints)ul.append(el('li',{text:k}));w.append(el('div',{class:'kp'},el('h3',{text:tr('kp')}),ul))}
  if(t.coverageNote)w.append(el('p',{class:'note',text:tr('note')+t.coverageNote}));
- const tabs=[['sum',tr('tSum'),null],['exam',tr('tExam'),t.examQuestions.length]];if(t.deep.length)tabs.push(['deep',tr('tDeep'),t.deep.reduce((a,c)=>a+1+c.followUps.length,0)]);tabs.push(['quiz',tr('tQuiz'),t.quiz.length]);
+ const tabs=[['sum',tr('tSum'),null],['mine',tr('tMine'),null],['exam',tr('tExam'),t.examQuestions.length]];if(t.deep.length)tabs.push(['deep',tr('tDeep'),t.deep.reduce((a,c)=>a+1+c.followUps.length,0)]);tabs.push(['quiz',tr('tQuiz'),t.quiz.length]);
  const bar=el('div',{class:'tabs',role:'tablist'});const pane=el('div',{class:'pane',role:'tabpanel'});let curTab=P.tab[t.id]||'sum';if(curTab==='deep'&&!t.deep.length)curTab='sum';
- const show=k=>{curTab=k;P.tab[t.id]=k;save();for(const btn of bar.children)btn.setAttribute('aria-selected',btn.dataset.k===k?'true':'false');pane.replaceChildren(k==='sum'?rich(t.summary):k==='exam'?examPane(t):k==='deep'?deepPane(t):quizPane(t))};
- for(const [k,lab,c] of tabs){const btn=el('button',{type:'button',role:'tab','data-k':k,id:'tab-'+k},document.createTextNode(lab),c!=null?el('span',{class:'c',text:String(c)}):null);btn.addEventListener('click',()=>show(k));bar.append(btn)}
+ const show=k=>{curTab=k;P.tab[t.id]=k;save();for(const btn of bar.children)btn.setAttribute('aria-selected',btn.dataset.k===k?'true':'false');flushNote();pane.replaceChildren(k==='sum'?rich(t.summary):k==='mine'?notesPane(t,badge):k==='exam'?examPane(t):k==='deep'?deepPane(t):quizPane(t))};
+ const pen=el('span',{class:'c pen','aria-hidden':'true',text:'✎'});let had=hasNote(t.id);const badge=()=>{const h=hasNote(t.id);pen.hidden=!h;if(h!==had){had=h;renderNav()}};pen.hidden=!had;
+ for(const [k,lab,c] of tabs){const btn=el('button',{type:'button',role:'tab','data-k':k,id:'tab-'+k},document.createTextNode(lab),c!=null?el('span',{class:'c',text:String(c)}):null,k==='mine'?pen:null);btn.addEventListener('click',()=>show(k));bar.append(btn)}
  w.append(bar,pane);show(curTab);
  const i=IDX[t.id],pv=TOP[i-1],nx=TOP[i+1];const pn=el('div',{class:'pn'});
  pn.append(pv?el('button',{type:'button',onclick:()=>go(pv.id)},el('small',{text:tr('prev')}),document.createTextNode(pv.title)):el('span'),nx?el('button',{type:'button',onclick:()=>go(nx.id)},el('small',{text:tr('next')}),document.createTextNode(nx.title)):el('span'));w.append(pn);renderNav()}
@@ -347,6 +377,66 @@ function quizPane(t){const box=el('div');if(!t.quiz.length){box.append(el('p',{c
  const sc=el('span',{class:'score'});const upd=()=>{const s=score(t);sc.textContent=S[LANG].score(s.c,s.n,s.n-s.a)};
  const reset=el('button',{class:'ghost',type:'button',text:tr('reset')});reset.addEventListener('click',()=>{for(const q of t.quiz)delete P.quiz[qkey(t,q)];save();box.replaceWith(quizPane(t));renderNav()});
  box.append(el('div',{class:'qtop'},sc,reset));for(const q of t.quiz)box.append(qCard(t,q,()=>{upd();renderNav()}));upd();return box}
+/* personal summary pane */
+function flushNote(){if(noteUI){noteUI.flush();noteUI=null}}
+const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function fmtTime(t){const d=new Date(t),loc=LANG==='en'?'en-GB':'it-IT',hm=d.toLocaleTimeString(loc,{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?(LANG==='en'?'at ':'alle ')+hm:d.toLocaleDateString(loc,{day:'numeric',month:'short'})+' '+hm}
+function cloudPush(id){if(!CL.col||!CL.ready)return;CL.dirty[id]=1;if(CL.busy[id])return;
+ const run=()=>{delete CL.dirty[id];CL.busy[id]=1;const n=N[id]||{x:'',t:0};let p;try{p=CL.col.doc(id).set({x:String(n.x||''),t:+n.t||0})}catch(e){p=Promise.reject(e)}
+  p.then(()=>{if(CL.state!=='ok'){CL.state='ok';noteUI&&noteUI.where()}},()=>{CL.state='err';noteUI&&noteUI.where()}).finally(()=>{delete CL.busy[id];if(CL.dirty[id])run()})};run()}
+function initCloud(){const c=window.claude;if(!c||typeof c.use!=='function')return;
+ c.use('downloads').then(x=>{DL=x||null},()=>{});
+ Promise.all([c.use('db'),c.use('user')]).then(async([db,user])=>{if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  let col;try{col=db.doc('data/users/'+uid+'/notes').collection('topics')}catch(e){return}
+  CL.col=col;CL.state='wait';noteUI&&noteUI.where();
+  const slow=setTimeout(()=>{if(!CL.ready){CL.state='slow';noteUI&&noteUI.where()}},10000);
+  col.onSnapshot(snap=>{const seen={};let ch=false;
+   for(const d of snap.docs){const v=d.data();if(!v||typeof v.x!=='string')continue;const vt=+v.t||0;seen[d.id]=vt;const l=N[d.id];
+    if((!l||vt>(+l.t||0))&&v.x!==noteText(d.id)){if(noteUI&&noteUI.id===d.id&&noteUI.editing())continue;N[d.id]={x:v.x,t:vt};ch=true;if(noteUI&&noteUI.id===d.id)noteUI.remote()}}
+   if(ch){saveN();renderNav()}
+   if(!CL.ready&&!snap.metadata.fromCache){CL.ready=true;clearTimeout(slow);CL.state='ok';for(const id in N){if(BYID[id]&&(+N[id].t||0)>(seen[id]||0))cloudPush(id)}noteUI&&noteUI.where()}
+  },()=>{clearTimeout(slow);CL.state='err';noteUI&&noteUI.where()})
+ }).catch(()=>{})}
+function notesPane(t,onChange){const box=el('div',{class:'mine'});const id=t.id;
+ box.append(el('p',{class:'src',style:'margin:0 0 12px',text:tr('mineIntro')}));
+ const ta=el('textarea',{id:'note-'+id,'aria-label':tr('tMine')+': '+t.title,placeholder:tr('minePh'),spellcheck:'true',autocapitalize:'sentences'});ta.value=noteText(id);
+ const stat=el('span',{'aria-live':'polite'}),wc=el('span'),where=el('p',{class:'mwhere'});
+ const fit=()=>{const y=window.scrollY;ta.style.height='auto';ta.style.height=Math.max(320,ta.scrollHeight+4)+'px';window.scrollTo(0,y)};
+ const words=()=>{const n=(ta.value.match(/\S+/g)||[]).length;wc.textContent=n?S[LANG].words(n):''};
+ const showSaved=()=>{if(!NOK){stat.className='bad';stat.textContent=tr('saveErr');return}stat.className='';const n=N[id];stat.textContent=hasNote(id)&&n.t?S[LANG].saved(fmtTime(n.t)):tr('savedEmpty')};
+ let tm=null;
+ const commit=()=>{clearTimeout(tm);tm=null;if(ta.value===noteText(id)){showSaved();return}N[id]={x:ta.value,t:Date.now()};saveN();showSaved();onChange&&onChange();setTimeout(()=>cloudPush(id),1200)};
+ ta.addEventListener('input',()=>{fit();words();stat.className='';stat.textContent=tr('saving');clearTimeout(tm);tm=setTimeout(commit,600)});
+ ta.addEventListener('blur',()=>{if(tm)commit()});
+ const upd=()=>{where.textContent=tr(CL.state==='ok'?'whereCloud':CL.state==='wait'?'whereWait':CL.state==='err'||CL.state==='slow'?'cloudErr':'whereLocal')};
+ const reload=msg=>{ta.value=noteText(id);fit();words();if(msg){stat.className='';stat.textContent=msg}else showSaved();onChange&&onChange()};
+ box.append(ta,el('div',{class:'mstat'},stat,wc),where,exportBox(()=>reload()));
+ noteUI={id,editing:()=>document.activeElement===ta,remote:()=>reload(tr('remoteUpd')),where:upd,flush:()=>{if(tm)commit()}};
+ upd();showSaved();words();requestAnimationFrame(fit);return box}
+function exportBox(onImport){const d=el('details',{class:'mx'});const b=el('div',{class:'mxb'});
+ const count=()=>Object.keys(N).filter(id=>BYID[id]&&hasNote(id)).length;
+ const info=el('p',{class:'src',style:'margin:0 0 12px'}),msg=el('p',{class:'src','aria-live':'polite',style:'margin:10px 0 0'});
+ const area=el('textarea',{id:'notes-io','aria-label':tr('pastePh'),placeholder:tr('pastePh'),spellcheck:'false',autocapitalize:'off'});
+ const say=k=>{msg.textContent=k};
+ const pack=()=>{const out={};for(const id of TOP.map(t=>t.id))if(hasNote(id))out[id]={title:BYID[id].it.title,t:+N[id].t||0,x:N[id].x};return JSON.stringify({app:'anatomia-patologica-riassunti',v:1,exported:new Date().toISOString(),notes:out},null,1)};
+ const manual=(data,k)=>{area.value=data;say(tr(k));area.focus();area.select()};
+ const dl=el('button',{class:'ghost',type:'button',text:tr('dl')});
+ dl.addEventListener('click',()=>{if(!count())return say(tr('nothing'));const data=pack(),fn='riassunti-anatomia-patologica-'+localDate()+'.json';
+  if(DL){DL.save({filename:fn,data}).then(()=>say(tr('dlOk')),e=>{if(e&&e.code==='declined')say('');else manual(data,'dlFail')});return}
+  if(window.claude)return manual(data,'dlFail');
+  try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=el('a',{href:u,download:fn});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);say(tr('dlOk'))}catch(e){manual(data,'dlFail')}});
+ const cp=el('button',{class:'ghost',type:'button',text:tr('copy')});
+ cp.addEventListener('click',()=>{if(!count())return say(tr('nothing'));const data=pack();try{navigator.clipboard.writeText(data).then(()=>say(tr('copied')),()=>manual(data,'copyFail'))}catch(e){manual(data,'copyFail')}});
+ const doImport=txt=>{let o;try{o=JSON.parse(txt)}catch(e){o=null}const ns=o&&typeof o==='object'?o.notes:null;if(!ns||typeof ns!=='object')return say(tr('impBad'));
+  let n=0,valid=0;for(const id in ns){const v=ns[id];if(!BYID[id]||!v||typeof v.x!=='string')continue;valid++;const it=+v.t||0,l=N[id];
+   if(!v.x.trim()||v.x===noteText(id))continue;if(hasNote(id)&&it<=(+l.t||0))continue;N[id]={x:v.x,t:Math.max(it,l?(+l.t||0)+1:0)};n++;cloudPush(id)}
+  if(!valid)return say(tr('impBad'));if(n){saveN();renderNav();onImport&&onImport()}say(n?S[LANG].impOk(n):tr('impNone'))};
+ const fi=el('input',{type:'file',id:'notes-file',class:'vh',accept:'.json,application/json,text/plain'});
+ fi.addEventListener('change',()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{doImport(String(r.result||''));fi.value=''};r.onerror=()=>say(tr('impBad'));r.readAsText(f)});
+ const fl=el('label',{class:'ghost',for:'notes-file',text:tr('impF')});
+ const it=el('button',{class:'ghost',type:'button',text:tr('impT')});it.addEventListener('click',()=>{if(!area.value.trim())return say(tr('impEmpty'));doImport(area.value)});
+ d.addEventListener('toggle',()=>{if(d.open)info.textContent=S[LANG].expP(count())});
+ b.append(info,el('div',{class:'crow'},dl,cp,fi,fl,it),msg,area);d.append(el('summary',{text:tr('expH')}),b);return d}
 /* random review */
 function renderRandom(){const m=$('#main');m.replaceChildren();const b=el('section',{class:'band rnd'});const w=el('div',{class:'inner'});b.append(w);m.append(b);
  w.append(el('h2',{style:'font-size:clamp(30px,4vw,44px)',text:tr('random')}),el('p',{class:'src',text:tr('rndP')}));
@@ -367,6 +457,8 @@ for(const b of $('#langGrp').children)b.addEventListener('click',()=>setLang(b.d
 applyStatic();if(LANG==='en')$('#load').textContent=tr('loading');
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{if(DATA)renderNav()},120)});
 window.addEventListener('hashchange',route);
+addEventListener('pagehide',()=>{if(noteUI)noteUI.flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&noteUI)noteUI.flush()});
+initCloud();
 load();
 }
 </script>
