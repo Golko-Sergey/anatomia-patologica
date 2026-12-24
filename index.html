@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anatomia patologica</title>
-<meta name="claude:search" content="Sito di studio per l'esame orale di anatomia patologica: argomenti organizzati per apparato, ciascuno con riassunto, domande d'esame con risposta modello e quiz a scelta multipla. Si naviga da un menu laterale, si cerca un argomento, si legge un riassunto personale in ebraico per ogni argomento, si tiene traccia dei progressi e si passa dall'italiano all'inglese (English) con un pulsante IT/EN. Palette ispirata alla colorazione ematossilina-eosina, con un campo di vetrino al microscopio. Simile a un atlante o a un eserciziario di patologia.">
+<meta name="claude:search" content="Sito di studio per l'esame orale di anatomia patologica: argomenti organizzati per apparato, ciascuno con riassunto, domande d'esame con risposta modello e quiz a scelta multipla. Si naviga da un menu laterale, si cerca un argomento, si legge un riassunto personale in ebraico per ogni argomento, si segna ogni domanda in verde, giallo o rosso a seconda di come è andata, si tiene traccia dei progressi e si passa dall'italiano all'inglese (English) con un pulsante IT/EN. Palette ispirata alla colorazione ematossilina-eosina, con un campo di vetrino al microscopio. Simile a un atlante o a un eserciziario di patologia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -24,6 +24,8 @@
 --oksoft:light-dark(#dff3e8,#173a2b);
 --bad:light-dark(#b42318,#ff8a80);
 --badsoft:light-dark(#fde4e1,#4a1f1c);
+--warn:light-dark(#8a5a00,#ffd166);
+--warnsoft:light-dark(#fff1cc,#3d3113);
 --side:300px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -166,6 +168,26 @@ details.eq[open] summary::before{content:"\2212"}
 .he .heintro{font-size:14px;color:var(--mute);margin:0 0 14px}
 .rnd .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 20px}
 .rnd select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.mk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}
+.mk .ml{font-size:14px;color:var(--mute);margin-right:2px}
+.mk button{display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;color:var(--ink)}
+.mk button i{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid var(--c);background:transparent}
+.mk button[data-c=g]{--c:var(--ok);--s:var(--oksoft)}.mk button[data-c=y]{--c:var(--warn);--s:var(--warnsoft)}.mk button[data-c=r]{--c:var(--bad);--s:var(--badsoft)}
+.mk button:hover{border-color:var(--c)}
+.mk button[aria-pressed=true]{border-color:var(--c);background:var(--s)}
+.mk button[aria-pressed=true] i{background:var(--c)}
+.mdot{flex:none;width:12px;height:12px;border-radius:50%;align-self:center;margin-left:auto;background:transparent}
+.mdot[data-m=g],.mcnt .g{background:var(--ok)}.mdot[data-m=y],.mcnt .y{background:var(--warn)}.mdot[data-m=r],.mcnt .r{background:var(--bad)}
+details.eq[data-m=g],.qz[data-m=g],.chain[data-m=g]{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+details.eq[data-m=y],.qz[data-m=y],.chain[data-m=y]{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+details.eq[data-m=r],.qz[data-m=r],.chain[data-m=r]{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.fu[data-m=g]{border-left-color:var(--ok)}.fu[data-m=y]{border-left-color:var(--warn)}.fu[data-m=r]{border-left-color:var(--bad)}
+.mcnt{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--mute)}
+.mcnt span{display:inline-flex;align-items:center;gap:5px}.mcnt b{width:10px;height:10px;border-radius:50%;display:inline-block}
+.mfil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px}
+.mfil button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.mfil button[aria-pressed=true]{background:var(--panel2);border-color:var(--hem);color:var(--hem)}
+.mfil button b{width:10px;height:10px;border-radius:50%;display:inline-block}
 .scrim{display:none}
 @media(max-width:980px){
  .wrap{grid-template-columns:minmax(0,1fr)}
@@ -211,10 +233,39 @@ let P={studied:{},quiz:{},last:'',tab:{},deep:{}};
 try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s&&typeof s==='object')P=Object.assign(P,s)}catch(e){}
 if(!P.deep||typeof P.deep!=='object')P.deep={};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){}};
+/* colour marks set by the user: ap-marks-v1 = {key:{c:'g'|'y'|'r'|'' ,t:ms}}; '' = cleared (kept so a clear syncs). Keys use the Italian text, so language and rebuilds keep them. Mirrored to the viewer's private db space when run as a Claude artifact. */
+const MK='ap-marks-v1';let M={};try{const s=JSON.parse(localStorage.getItem(MK)||'null');if(s&&typeof s==='object'&&!Array.isArray(s))M=s}catch(e){}
+const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+const markOf=k=>{const v=M[k];return v&&(v.c==='g'||v.c==='y'||v.c==='r')?v.c:''};
+const MC={col:null,ready:false,dirty:{},busy:{}};
+function mPush(k){if(!MC.col||!MC.ready)return;MC.dirty[k]=1;if(MC.busy[k])return;
+ const run=()=>{delete MC.dirty[k];MC.busy[k]=1;const v=M[k]||{c:'',t:0};let p;try{p=MC.col.doc(k).set({c:markOf(k),t:+v.t||0})}catch(e){p=Promise.reject(e)}
+  p.catch(()=>{}).finally(()=>{delete MC.busy[k];if(MC.dirty[k])run()})};run()}
+function setMark(k,c){M[k]={c:c,t:Date.now()};saveM();mPush(k);paintMarks()}
+function initMarksCloud(){const c=window.claude;if(!c||typeof c.use!=='function')return;
+ Promise.all([c.use('db'),c.use('user')]).then(async([db,user])=>{if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  let col;try{col=db.doc('data/users/'+uid+'/marks').collection('q')}catch(e){return}MC.col=col;
+  col.onSnapshot(snap=>{const seen={};let ch=false;
+   for(const d of snap.docs){const v=d.data();if(!v||typeof v.c!=='string')continue;const vt=+v.t||0;seen[d.id]=vt;const l=M[d.id];
+    if(!l||vt>(+l.t||0)){M[d.id]={c:v.c,t:vt};ch=true}}
+   if(ch){saveM();paintMarks()}
+   if(!MC.ready&&!snap.metadata.fromCache){MC.ready=true;for(const k in M){if((+M[k].t||0)>(seen[k]||0))mPush(k)}}
+  },()=>{})}).catch(()=>{})}
 const $=s=>document.querySelector(s);
 const el=(tag,props,...kids)=>{const n=document.createElement(tag);if(props)for(const k in props){if(k==='class')n.className=props[k];else if(k==='text')n.textContent=props[k];else if(k.startsWith('on'))n.addEventListener(k.slice(2),props[k]);else n.setAttribute(k,props[k])}for(const c of kids)if(c!=null)n.append(c);return n};
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
 const qkey=(t,q)=>q.k||(t.id+':'+hash(q.q));
+/* mark control: three colour buttons; the pressed one again clears the mark */
+function markCtl(k){const box=el('div',{class:'mk',role:'group','data-mk':k,'aria-label':tr('mkL')});box.append(el('span',{class:'ml',text:tr('mkL')}));
+ for(const [c,lk] of [['g','mkG'],['y','mkY'],['r','mkR']]){const b=el('button',{type:'button','data-c':c,'aria-pressed':'false'},el('i',{'aria-hidden':'true'}),document.createTextNode(tr(lk)));
+  b.addEventListener('click',()=>setMark(k,markOf(k)===c?'':c));box.append(b)}
+ paintOne(box);return box}
+function paintOne(n){const k=n.dataset.mk,v=markOf(k);if(n.classList.contains('mk')){for(const b of n.querySelectorAll('button')){const on=b.dataset.c===v;b.setAttribute('aria-pressed',on?'true':'false');b.title=on?tr('mkClear'):''}}else{if(v)n.setAttribute('data-m',v);else n.removeAttribute('data-m')}}
+function paintMarks(){for(const n of document.querySelectorAll('[data-mk]'))paintOne(n);for(const f of MARKHOOKS)f()}
+let MARKHOOKS=[];
+const markWrap=(n,k)=>{n.setAttribute('data-mk',k);paintOne(n);return n};
+function topicKeys(t){const ks=t.examQuestions.map(q=>q.mk).concat(t.quiz.map(q=>q.mk));for(const c of t.deep){ks.push(c.mk);for(const f of c.followUps)ks.push(f.mk)}return ks}
+function markCount(t){const n={g:0,y:0,r:0};for(const k of topicKeys(t)){const v=markOf(k);if(v)n[v]++}return n}
 /* language: Italian (default) or English; quiz progress keys always use the Italian question text */
 const LANGK='ap-lang';let LANG='it';try{if(localStorage.getItem(LANGK)==='en')LANG='en'}catch(e){}
 const S={
@@ -225,7 +276,7 @@ it:{menu:'Apri il menu',rndA:'Ripasso',rndB:'casuale',side:'Argomenti',search:'C
  noExam:'Per questo argomento non ci sono domande d’esame negli elenchi. Usa il quiz per verificarti.',tryFirst:'Prova a rispondere a voce prima di aprire la risposta modello.',prof:'Cosa vuole il professore: ',showAns:'Mostra la risposta modello',hideAns:'Nascondi la risposta',freqLab:f=>f,
  tDeep:'Approfondimento',deepIntro:'Come all’orale: il professore fa una domanda e poi incalza con altre, sempre più a fondo. Rispondi a voce a ogni domanda prima di aprire la risposta, poi chiedi la domanda successiva.',showOutline:'Mostra la traccia di risposta',hideOutline:'Nascondi la traccia',nextQ:'Domanda successiva del professore',showAll:'Mostra tutta la catena',restart:'Ricomincia',step:(a,n)=>a+' / '+n+' domande',trapLab:'Attenzione: ',chainDone:'Fine della catena di domande.',noDeep:'Per questo argomento non ci sono ancora domande di approfondimento.',kind:k=>k,stDeep:'domande di approfondimento',
  right:'Giusto. ',wrong:'Non è questa. ',noQuiz:'Nessun quiz per questo argomento.',score:(c,n,todo)=>c+' / '+n+' giuste'+(todo?' ('+todo+' da fare)':''),reset:'Ricomincia il quiz',
- rndP:'Una domanda del quiz presa a caso. Rispondi, leggi la spiegazione e passa alla prossima.',rndSel:'Da quali argomenti pescare',rAll:'Da tutti gli argomenti',rStud:'Solo argomenti studiati',rWrong:'Solo domande sbagliate',tHe:'סיכום אישי',another:'Altra domanda',eStud:'Non hai ancora segnato argomenti come studiati.',eWrong:'Nessuna domanda sbagliata da ripassare.',eNone:'Nessuna domanda disponibile.',langGrp:'Lingua'},
+ rndP:'Una domanda del quiz presa a caso. Rispondi, leggi la spiegazione e passa alla prossima.',rndSel:'Da quali argomenti pescare',rAll:'Da tutti gli argomenti',rStud:'Solo argomenti studiati',rWrong:'Solo domande sbagliate',tHe:'סיכום אישי',another:'Altra domanda',eStud:'Non hai ancora segnato argomenti come studiati.',eWrong:'Nessuna domanda sbagliata da ripassare.',eNone:'Nessuna domanda disponibile.',langGrp:'Lingua',mkL:'Com’è andata?',mkG:'Saputa',mkY:'Quasi',mkR:'Non saputa',mkClear:'tocca di nuovo per togliere',mkCnt:'Le tue risposte segnate in questo argomento',fAll:'Tutte',fNone:'Non segnate',fEmpty:'Nessuna domanda con questo colore.'},
 en:{menu:'Open the menu',rndA:'Random',rndB:'review',side:'Topics',search:'Search for a topic',ph:'e.g. endocarditis, Gleason, celiac',loading:'Loading content…',kb:' KB received',loadErr:'I couldn’t load the content. Please reload the page.',found:n=>n+(n===1?' topic found':' topics found'),none:'No topic found',
  heroH:'Study pathological anatomy by topic',heroP:'Each topic has a summary drawn from the course notes (Dispensa) and the Alberello, the questions asked at the oral exam with a model answer, deep questions with the professor’s follow-ups, and a quiz to check what you have understood. Your progress is saved in this browser.',resume:'Continue: ',start:'Start with the first topic',random:'Random review',stStud:'topics studied',stQuiz:'correct quiz answers',stExam:'exam questions',
  freqH:'Most asked at the exam',freqP:'How many times each topic came up at the oral exam from 2021 to June 2025, according to the DOMANDE AP list.',noFreq:'No frequency data available.',secH:'Systems and topics',secP:'Choose a section to open its first topic.',card:(n,d)=>n+(n===1?' topic':' topics')+' · '+d+' studied',field:'Field of a slide stained with hematoxylin and eosin',
@@ -233,7 +284,7 @@ en:{menu:'Open the menu',rndA:'Random',rndB:'review',side:'Topics',search:'Searc
  noExam:'There are no exam questions in the lists for this topic. Use the quiz to test yourself.',tryFirst:'Try answering out loud before you open the model answer.',prof:'What the professor wants: ',showAns:'Show the model answer',hideAns:'Hide the answer',freqLab:f=>f.replace(/^1 volta$/i,'once').replace(/(\d+) volte/i,'$1 times').replace(/voce condivisa/i,'shared entry'),
  tDeep:'Deep questions',deepIntro:'Like the oral exam: the professor asks a question and then presses on with follow-ups that go deeper each time. Answer each question out loud before you open the answer, then ask for the next question.',showOutline:'Show the answer outline',hideOutline:'Hide the outline',nextQ:'The professor’s next question',showAll:'Show the whole chain',restart:'Start over',step:(a,n)=>a+' / '+n+' questions',trapLab:'Watch out: ',chainDone:'End of this chain of questions.',noDeep:'There are no deep questions for this topic yet.',kind:k=>({'definizione':'definition','meccanismo':'mechanism','morfologia':'morphology','diagnosi':'diagnosis','diagnosi differenziale':'differential diagnosis','classificazione':'classification','clinica':'clinical picture','prognosi e terapia':'prognosis and therapy','referto':'report','caso clinico':'clinical case','confronto':'comparison','trabocchetto':'trick question'})[k]||k,stDeep:'deep questions',
  right:'Correct. ',wrong:'Not this one. ',noQuiz:'No quiz for this topic.',score:(c,n,todo)=>c+' / '+n+' correct'+(todo?' ('+todo+' to go)':''),reset:'Restart the quiz',
- rndP:'A quiz question picked at random. Answer, read the explanation and move on to the next one.',rndSel:'Which topics to draw from',rAll:'From all topics',rStud:'Only studied topics',rWrong:'Only questions I got wrong',tHe:'סיכום אישי',another:'Another question',eStud:'You haven’t marked any topics as studied yet.',eWrong:'No wrong answers to review.',eNone:'No questions available.',langGrp:'Language'}};
+ rndP:'A quiz question picked at random. Answer, read the explanation and move on to the next one.',rndSel:'Which topics to draw from',rAll:'From all topics',rStud:'Only studied topics',rWrong:'Only questions I got wrong',tHe:'סיכום אישי',another:'Another question',eStud:'You haven’t marked any topics as studied yet.',eWrong:'No wrong answers to review.',eNone:'No questions available.',langGrp:'Language',mkL:'How did it go?',mkG:'Got it',mkY:'Almost',mkR:'Missed',mkClear:'tap again to clear',mkCnt:'Your marked answers in this topic',fAll:'All',fNone:'Not marked',fEmpty:'No questions with this color.'}};
 const tr=k=>S[LANG][k];
 function applyStatic(){document.documentElement.lang=LANG;$('#menuBtn').setAttribute('aria-label',tr('menu'));$('#rndA').textContent=tr('rndA');$('#rndB').textContent=tr('rndB');$('#side').setAttribute('aria-label',tr('side'));$('#qlab').textContent=tr('search');$('#q').placeholder=tr('ph');
  for(const b of $('#langGrp').children)b.setAttribute('aria-pressed',b.dataset.l===LANG?'true':'false')}
@@ -252,10 +303,10 @@ function rich(html){const box=el('div',{class:'rich'});if(!html)return box;const
 const plain=html=>{if(!html)return'';return (new DOMParser().parseFromString(html,'text/html').body.textContent||'')};
 /* load */
 async function load(){const st=$('#load');try{DATA=JSON.parse(document.getElementById('ap-data').textContent)}catch(e){st.textContent=tr('loadErr');return}
- for(const s of DATA.sections){SEC[s.id]=s;s.itTitle=s.title;for(const t of s.topics){t.sec=s;for(const q of t.quiz)q.k=t.id+':'+hash(q.q);
+ for(const s of DATA.sections){SEC[s.id]=s;s.itTitle=s.title;for(const t of s.topics){t.sec=s;for(const q of t.quiz){q.k=t.id+':'+hash(q.q);q.mk='q.'+t.id+'.'+hash(q.q)}for(const q of t.examQuestions)q.mk='e.'+t.id+'.'+hash(q.q);for(const c of (t.deep||[])){c.mk='d.'+t.id+'.'+hash(c.opening);for(const f of c.followUps)f.mk='d.'+t.id+'.'+hash(c.opening+'\n'+f.q)}
   t.it={title:t.title,keypoints:t.keypoints,summary:t.summary,coverageNote:t.coverageNote,examQuestions:t.examQuestions.map(q=>({q:q.q,hint:q.hint,answer:q.answer})),quiz:t.quiz.map(q=>({q:q.q,options:q.options,explanation:q.explanation})),deep:(t.deep||[]).map(c=>({opening:c.opening,openingAnswer:c.openingAnswer,followUps:c.followUps.map(f=>({q:f.q,answer:f.answer,trap:f.trap}))}))};if(!t.deep)t.deep=[];
   IDX[t.id]=TOP.length;TOP.push(t);BYID[t.id]=t}}
- applyLang();renderNav();route()}
+ applyLang();renderNav();route();initMarksCloud()}
 /* nav */
 function score(t){let a=0,c=0;for(const q of t.quiz){const v=P.quiz[qkey(t,q)];if(v!=null){a++;if(v===q.correct)c++}}return {a,c,n:t.quiz.length}}
 function renderNav(){const nav=$('#nav');nav.replaceChildren();const term=$('#q').value.trim().toLowerCase();let hits=0;const cur=location.hash.slice(1);
@@ -269,7 +320,7 @@ function route(keep){if(!DATA)return;const h=location.hash.slice(1);if(!keep)win
  renderHome()}
 function go(id){if(location.hash.slice(1)===id)route();else location.hash=id}
 /* home */
-function renderHome(){const m=$('#main');m.replaceChildren();
+function renderHome(){const m=$('#main');m.replaceChildren();MARKHOOKS=[];
  const studied=TOP.filter(t=>P.studied[t.id]).length;let qa=0,qc=0,qn=0;for(const t of TOP){const s=score(t);qa+=s.a;qc+=s.c;qn+=s.n}
  const hero=el('section',{class:'band hero'});const left=el('div');
  left.append(el('h2',{text:tr('heroH')}),el('p',{text:tr('heroP')}));
@@ -310,7 +361,7 @@ function renderTopic(t){const m=$('#main');m.replaceChildren();const b=el('secti
  const st=el('button',{class:'study',type:'button','aria-pressed':P.studied[t.id]?'true':'false',text:P.studied[t.id]?tr('studied'):tr('mark')});
  st.addEventListener('click',()=>{P.studied[t.id]=!P.studied[t.id];if(!P.studied[t.id])delete P.studied[t.id];save();st.setAttribute('aria-pressed',P.studied[t.id]?'true':'false');st.textContent=P.studied[t.id]?tr('studied'):tr('mark');renderNav()});
  w.append(el('div',{class:'thead'},el('h2',{text:t.title}),st));
- const bd=el('div',{class:'badges'});if(t.examFreq>0)bd.append(el('span',{class:'bdg',text:S[LANG].asked(t.examFreq)}));if(t.sources)bd.append(el('span',{class:'src',text:tr('src')+t.sources}));w.append(bd);
+ const bd=el('div',{class:'badges'});const mc=el('span',{class:'mcnt',title:tr('mkCnt'),'aria-label':tr('mkCnt')});const mcUpd=()=>{const n=markCount(t);mc.replaceChildren();if(n.g+n.y+n.r)for(const c of ['g','y','r'])mc.append(el('span',null,el('b',{class:c}),document.createTextNode(String(n[c]))))};mcUpd();MARKHOOKS=[mcUpd];if(t.examFreq>0)bd.append(el('span',{class:'bdg',text:S[LANG].asked(t.examFreq)}));if(t.sources)bd.append(el('span',{class:'src',text:tr('src')+t.sources}));bd.append(mc);w.append(bd);
  if(t.keypoints&&t.keypoints.length){const ul=el('ul');for(const k of t.keypoints)ul.append(el('li',{text:k}));w.append(el('div',{class:'kp'},el('h3',{text:tr('kp')}),ul))}
  if(t.coverageNote)w.append(el('p',{class:'note',text:tr('note')+t.coverageNote}));
  const tabs=[['sum',tr('tSum'),null]];if(t.he)tabs.push(['he',tr('tHe'),null]);tabs.push(['exam',tr('tExam'),t.examQuestions.length]);if(t.deep.length)tabs.push(['deep',tr('tDeep'),t.deep.reduce((a,c)=>a+1+c.followUps.length,0)]);tabs.push(['quiz',tr('tQuiz'),t.quiz.length]);
@@ -321,38 +372,44 @@ function renderTopic(t){const m=$('#main');m.replaceChildren();const b=el('secti
  const i=IDX[t.id],pv=TOP[i-1],nx=TOP[i+1];const pn=el('div',{class:'pn'});
  pn.append(pv?el('button',{type:'button',onclick:()=>go(pv.id)},el('small',{text:tr('prev')}),document.createTextNode(pv.title)):el('span'),nx?el('button',{type:'button',onclick:()=>go(nx.id)},el('small',{text:tr('next')}),document.createTextNode(nx.title)):el('span'));w.append(pn);renderNav()}
 function hePane(t){const box=rich(t.he);box.classList.add('he');box.setAttribute('dir','rtl');box.setAttribute('lang','he');box.prepend(el('p',{class:'heintro',text:'סיכום אישי בעברית לחזרה לפני הבחינה, שנכתב מתוך התוכן של הנושא. המונחים באיטלקית מופיעים בסוגריים.'}));return box}
+function filterBar(items){const bar=el('div',{class:'mfil',role:'group'});let f=null;const empty=el('p',{class:'empty',text:tr('fEmpty')});empty.hidden=true;
+ const opts=[[null,tr('fAll')],['g',tr('mkG')],['y',tr('mkY')],['r',tr('mkR')],['',tr('fNone')]];const btns=[];
+ const apply=()=>{let vis=0;for(const [n,k] of items){const ok=f===null||markOf(k)===f;n.hidden=!ok;if(ok)vis++}empty.hidden=vis>0;btns.forEach(([b,v])=>b.setAttribute('aria-pressed',v===f?'true':'false'))};
+ for(const [v,l] of opts){const b=el('button',{type:'button'},v?el('b',{class:v,style:'background:var(--'+({g:'ok',y:'warn',r:'bad'})[v]+')'}):null,document.createTextNode(l));b.addEventListener('click',()=>{f=v;apply()});btns.push([b,v]);bar.append(b)}
+ apply();return [bar,empty]}
 function examPane(t){const box=el('div');if(!t.examQuestions.length){box.append(el('p',{class:'empty',text:tr('noExam')}));return box}
- box.append(el('p',{class:'src',style:'margin:0 0 14px',text:tr('tryFirst')}));
- for(const q of t.examQuestions){const d=el('details',{class:'eq'});d.append(el('summary',null,el('span',{text:q.q})));const body=el('div',{class:'eqb'});const bd=el('div',{class:'badges',style:'margin-top:0'});
+ box.append(el('p',{class:'src',style:'margin:0 0 14px',text:tr('tryFirst')}));const items=[];const fl=el('div');box.append(fl);
+ for(const q of t.examQuestions){const d=markWrap(el('details',{class:'eq'}),q.mk);items.push([d,q.mk]);d.append(el('summary',null,el('span',{text:q.q}),markWrap(el('span',{class:'mdot','aria-hidden':'true'}),q.mk)));const body=el('div',{class:'eqb'});const bd=el('div',{class:'badges',style:'margin-top:0'});
   bd.append(el('span',{class:'bdg'+(q.origin==='DOMANDE AP'?'':' h'),text:q.origin}));if(q.freq)bd.append(el('span',{class:'bdg h',text:S[LANG].freqLab(q.freq)}));body.append(bd);
   if(q.hint)body.append(el('p',{class:'hint'},el('b',{text:tr('prof')}),document.createTextNode(q.hint)));
   if(q.answer){const ans=el('div',{class:'ans'});ans.hidden=true;ans.append(rich(q.answer));const sb=el('button',{class:'show',type:'button',text:tr('showAns')});sb.addEventListener('click',()=>{ans.hidden=!ans.hidden;sb.textContent=ans.hidden?tr('showAns'):tr('hideAns')});body.append(sb,ans)}
-  d.append(body);box.append(d)}return box}
+  body.append(markCtl(q.mk));d.append(body);box.append(d)}
+ const [fb,fe]=filterBar(items);fl.append(fb);box.append(fe);return box}
 function ansToggle(html,showK,hideK,trap){const ans=el('div',{class:'ans'});ans.hidden=true;ans.append(rich(html));if(trap)ans.append(el('p',{class:'trap'},el('b',{text:tr('trapLab')}),document.createTextNode(trap)));const sb=el('button',{class:'show',type:'button',text:tr(showK)});sb.addEventListener('click',()=>{ans.hidden=!ans.hidden;sb.textContent=ans.hidden?tr(showK):tr(hideK)});return [sb,ans]}
 function deepPane(t){const box=el('div');if(!t.deep.length){box.append(el('p',{class:'empty',text:tr('noDeep')}));return box}
  box.append(el('p',{class:'src',style:'margin:0 0 14px',text:tr('deepIntro')}));
  t.deep.forEach((c,ci)=>{const key=t.id+':'+ci;const card=el('div',{class:'chain'});const n=c.followUps.length;
   const cnt=el('span',{class:'bdg h'});const top=el('div',{class:'ctop'},el('span',{class:'bdg'+(c.origin==='DOMANDE AP'?'':' h'),text:c.origin}),cnt);
-  card.append(top,el('p',{class:'op',text:c.opening}),...ansToggle(c.openingAnswer,'showOutline','hideOutline'));
+  markWrap(card,c.mk);card.append(top,el('p',{class:'op',text:c.opening}),...ansToggle(c.openingAnswer,'showOutline','hideOutline'),markCtl(c.mk));
   const list=el('div');const ctr=el('div',{class:'crow'});card.append(list,ctr);
   const draw=()=>{const k=Math.max(0,Math.min(n,P.deep[key]|0));cnt.textContent=S[LANG].step(k+1,n+1);list.replaceChildren();
-   c.followUps.slice(0,k).forEach(f=>{const fu=el('div',{class:'fu'});fu.append(el('span',{class:'bdg h',text:S[LANG].kind(f.kind)}),el('p',{class:'fq',text:f.q}),...ansToggle(f.answer,'showAns','hideAns',f.trap));list.append(fu)});
+   c.followUps.slice(0,k).forEach(f=>{const fu=markWrap(el('div',{class:'fu'}),f.mk);fu.append(el('span',{class:'bdg h',text:S[LANG].kind(f.kind)}),el('p',{class:'fq',text:f.q}),...ansToggle(f.answer,'showAns','hideAns',f.trap),markCtl(f.mk));list.append(fu)});
    ctr.replaceChildren();
    if(k<n){const nb=el('button',{class:'nextq',type:'button',text:tr('nextQ')});nb.addEventListener('click',()=>{P.deep[key]=k+1;save();draw();const last=list.lastElementChild;if(last)last.scrollIntoView({block:'nearest',behavior:'smooth'})});
     const ab=el('button',{class:'ghost',type:'button',text:tr('showAll')});ab.addEventListener('click',()=>{P.deep[key]=n;save();draw()});ctr.append(nb,ab)}
    else ctr.append(el('span',{class:'src',style:'align-self:center',text:tr('chainDone')}));
    if(k>0){const rb=el('button',{class:'ghost',type:'button',text:tr('restart')});rb.addEventListener('click',()=>{delete P.deep[key];save();draw()});ctr.append(rb)}};
   draw();box.append(card)});return box}
-function qCard(t,q,onAnswer,store){const S=store||P.quiz;const k=qkey(t,q);const card=el('div',{class:'qz'});card.append(el('p',{class:'qq',text:q.q}));const opts=el('div',{class:'opts'});const ex=el('div');
+function qCard(t,q,onAnswer,store){const S=store||P.quiz;const k=qkey(t,q);const card=markWrap(el('div',{class:'qz'}),q.mk);card.append(el('p',{class:'qq',text:q.q}));const opts=el('div',{class:'opts'});const ex=el('div');
  const paint=()=>{const v=S[k];[...opts.children].forEach((b,i)=>{b.disabled=v!=null;b.classList.toggle('ok',v!=null&&i===q.correct);b.classList.toggle('bad',v!=null&&i===v&&v!==q.correct)});ex.replaceChildren();if(v!=null){const ok=v===q.correct;ex.append(el('p',{class:'expl'},el('b',{class:ok?'ok':'bad',text:ok?tr('right'):tr('wrong')}),document.createTextNode(q.explanation||'')))}};
  q.options.forEach((o,i)=>{const b=el('button',{class:'opt',type:'button'},el('span',{class:'l',text:'ABCDEFG'[i]||''}),el('span',{text:o}));b.addEventListener('click',()=>{if(S[k]!=null)return;S[k]=i;P.quiz[k]=i;save();paint();onAnswer&&onAnswer()});opts.append(b)});
- card.append(opts,ex);paint();return card}
+ card.append(opts,ex,markCtl(q.mk));paint();return card}
 function quizPane(t){const box=el('div');if(!t.quiz.length){box.append(el('p',{class:'empty',text:tr('noQuiz')}));return box}
  const sc=el('span',{class:'score'});const upd=()=>{const s=score(t);sc.textContent=S[LANG].score(s.c,s.n,s.n-s.a)};
  const reset=el('button',{class:'ghost',type:'button',text:tr('reset')});reset.addEventListener('click',()=>{for(const q of t.quiz)delete P.quiz[qkey(t,q)];save();box.replaceWith(quizPane(t));renderNav()});
- box.append(el('div',{class:'qtop'},sc,reset));for(const q of t.quiz)box.append(qCard(t,q,()=>{upd();renderNav()}));upd();return box}
+ box.append(el('div',{class:'qtop'},sc,reset));const items=[];const fl=el('div');box.append(fl);for(const q of t.quiz){const c=qCard(t,q,()=>{upd();renderNav()});items.push([c,q.mk]);box.append(c)}const [fb,fe]=filterBar(items);fl.append(fb);box.append(fe);upd();return box}
 /* random review */
-function renderRandom(){const m=$('#main');m.replaceChildren();const b=el('section',{class:'band rnd'});const w=el('div',{class:'inner'});b.append(w);m.append(b);
+function renderRandom(){const m=$('#main');m.replaceChildren();MARKHOOKS=[];const b=el('section',{class:'band rnd'});const w=el('div',{class:'inner'});b.append(w);m.append(b);
  w.append(el('h2',{style:'font-size:clamp(30px,4vw,44px)',text:tr('random')}),el('p',{class:'src',text:tr('rndP')}));
  const sel=el('select',{id:'rscope','aria-label':tr('rndSel')});[['all',tr('rAll')],['studied',tr('rStud')],['wrong',tr('rWrong')]].forEach(([v,l])=>sel.append(el('option',{value:v,text:l})));sel.value=P.rscope||'all';
  const next=el('button',{class:'ghost',type:'button',text:tr('another')});const slot=el('div');w.append(el('div',{class:'ctl'},sel,next),slot);
